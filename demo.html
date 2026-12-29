@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Vexa · DAN Twin offline demo</title>
+<style>
+*{box-sizing:border-box}body{background:#08131e;color:#edf7ff;font:17px/1.55 system-ui;margin:auto;padding:5vw;max-width:900px}
+header,small,dt{font: bold 14px/1.6 monospace;color:#70e6cd;letter-spacing:.07em}
+h1{font-size:clamp(34px,6vw,65px);line-height:1.1;margin:24px 0 12px}
+section{background:#102639;padding:clamp(16px,4vw,36px);border-radius:20px;margin:24px 0;border:1px solid #28475c}
+nav{display:grid;gap:10px;margin:18px 0}
+button{background:transparent;color:inherit;font:inherit;text-align:left;border-radius:10px;border:1px solid #547186;padding:12px;cursor:pointer}
+button[aria-pressed=true]{background:#8af5dc;color:#08131e}
+button:hover,button:focus-visible,input:focus-visible{outline:3px solid #ffd58e}
+dd{margin:4px 0 16px}strong{color:#ffd58e}#answer{font-size:1.35em;margin-top:8px}input{height:18px;width:18px;vertical-align:middle}
+</style>
+<header>DAN TWIN / 01 &nbsp; · &nbsp; OFFLINE DEMO</header>
+<h1>Ask Vexa</h1>
+<p>Choose a question to trace it through DAN-OS. All answers are simulated. No model, device or network access is used.</p>
+<nav aria-label="Prompts"></nav>
+<label><input type="checkbox" id="down"> Simulate an unavailable service</label>
+<section aria-live="polite" aria-atomic="true">
+<small>VEXA</small><p id="answer"></p>
+<dl><dt>REQUEST PATH</dt><dd id="route"></dd><dt>WHAT THE RESULT MEANS</dt><dd id="detail"></dd></dl>
+<strong id="state"></strong></section>
+<script>
+const samples=[
+["How was my last connection?","Net Intel · saved measurement","The last sample recorded 24 ms latency and 1% packet loss.","This is a saved sample. A fresh measurement would be needed to describe the connection now.","Saved result"],
+["Is PocketScope ready?","Control Deck · PocketScope assessment monitor","The build passed. Device verification is still pending.","Build status alone cannot confirm device readiness or grant permission for an assessment.","Awaiting device check"],
+["Build and test DAN Terminal","Android job queue · DAN Terminal","The example job is queued. There are no test results yet.","A queue receipt confirms submission only. No build or device command runs in this demo.","Queued"],
+["Which local model is running?","Local model inventory · Ollama","Two models are installed. Neither is loaded.","The installed model list and the running model list answer different questions.","Idle"]
+];
+const get=id=>document.getElementById(id);
+let selected=0;
+function render(){
+ const [,path,reply,note,status]=samples[selected], down=get("down").checked;
+ get("answer").textContent=down?"I can’t reach that service. The result is unknown.":reply;
+ get("route").textContent="Vexa → "+path;
+ get("detail").textContent=down?"No result was returned. Clear the checkbox to retry the example.":note;
+ get("state").textContent=down?"Unavailable":status;
+ document.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selected)));
+}
+samples.forEach(([prompt],i)=>{
+ const b=document.createElement("button");
+ b.textContent=prompt;
+ b.onclick=()=>{selected=i;render()};
+ document.querySelector("nav").appendChild(b);
+});
+get("down").onchange=render;
+render();
+</script></html>
